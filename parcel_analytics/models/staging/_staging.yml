@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: stg_carriers
+    description: "One row per carrier."
+    columns:
+      - name: carrier_id
+        description: "Carrier key."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_hubs
+    description: "One row per hub."
+    columns:
+      - name: hub_id
+        description: "Hub key."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_parcels
+    description: "One row per parcel, with its client, carrier, origin hub and SLA."
+    columns:
+      - name: parcel_id
+        description: "Parcel key."
+        data_tests:
+          - unique
+          - not_null
+      - name: carrier_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_carriers')
+                field: carrier_id
+      - name: origin_hub_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_hubs')
+                field: hub_id
+      - name: sla_days
+        description: "Promised delivery time in days."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2, 3, 5]
+                quote: false
+
+  - name: stg_scan_events
+    description: "One row per scan event, duplicate scans removed."
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+      - name: parcel_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_parcels')
+                field: parcel_id
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CREATED', 'RECEIVED_AT_HUB', 'DEPARTED_HUB', 'IN_TRANSIT', 'CUSTOMS_HOLD', 'OUT_FOR_DELIVERY', 'DELIVERED']

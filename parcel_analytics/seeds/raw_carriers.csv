@@ -1,0 +1,6 @@
+carrier_id,carrier_name,country_code
+C01,SwiftPost,UK
+C02,EuroLink Parcels,NL
+C03,NordExpress,DE
+C04,Atlas Freight,FR
+C05,BlueLine Couriers,UK
