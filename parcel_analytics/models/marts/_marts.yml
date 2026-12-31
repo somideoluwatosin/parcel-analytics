@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dim_carriers
+    description: "Carrier dimension."
+    columns:
+      - name: carrier_id
+        data_tests: [unique, not_null]
+
+  - name: dim_hubs
+    description: "Hub dimension."
+    columns:
+      - name: hub_id
+        data_tests: [unique, not_null]
+
+  - name: fct_parcel_journeys
+    description: "One row per parcel: milestones, SLA deadline, on-time flag and journey status."
+    columns:
+      - name: parcel_id
+        data_tests: [unique, not_null]
+      - name: carrier_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_carriers')
+                field: carrier_id
+      - name: origin_hub_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_hubs')
+                field: hub_id
+      - name: journey_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Delivered', 'Out for delivery', 'In network']
+      - name: is_on_time
+        description: "True if delivered by the SLA deadline; null if not yet delivered."
+
+  - name: mart_sla_by_carrier
+    description: "On-time delivery rate, average delivery time and customs holds per carrier."
+    columns:
+      - name: carrier_name
+        data_tests: [unique, not_null]
+
+  - name: mart_sla_by_hub
+    description: "On-time delivery rate and undelivered parcels per origin hub."
+    columns:
+      - name: hub_name
+        data_tests: [unique, not_null]
