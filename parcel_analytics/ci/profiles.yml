@@ -1,0 +1,8 @@
+# Profile used by GitHub Actions CI - builds into a throwaway DuckDB file
+parcel_analytics:
+  target: ci
+  outputs:
+    ci:
+      type: duckdb
+      path: ci.duckdb
+      threads: 4

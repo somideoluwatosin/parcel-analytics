@@ -38,6 +38,19 @@ models:
       - name: is_on_time
         description: "True if delivered by the SLA deadline; null if not yet delivered."
 
+  - name: fct_scan_events
+    description: "One row per scan event with carrier and hub, loaded incrementally by event time."
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: hub_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hubs')
+                field: hub_id
+
   - name: mart_sla_by_carrier
     description: "On-time delivery rate, average delivery time and customs holds per carrier."
     columns:

@@ -1,0 +1,32 @@
+name: dbt CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: parcel_analytics
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dbt
+        run: pip install -r ../requirements.txt
+
+      - name: Check the project parses
+        run: dbt parse --profiles-dir ci
+
+      - name: Build seeds, models and run all data tests
+        run: dbt build --profiles-dir ci
+
+      - name: Generate docs
+        run: dbt docs generate --profiles-dir ci
