@@ -1,3 +1,11 @@
+# dbt and DuckDB
+target/
+dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+.user.yml
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
